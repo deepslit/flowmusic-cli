@@ -24,7 +24,7 @@ int wmain(void) {
         if (*args == L'"') quoted = !quoted;
         ++args;
     }
-    const wchar_t *fmt = L"\"%ls\" -I -B -m flowmusic_cli%ls";
+    const wchar_t *fmt = L"\"%ls\" -X utf8 -I -B -m flowmusic_cli%ls";
     if (wcslen(python) + wcslen(args) + wcslen(fmt) >= 32768) return 1;
     if (swprintf(line, 32768, fmt, python, args) < 0) return 1;
     STARTUPINFOW si = {0};

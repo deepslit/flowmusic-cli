@@ -28,7 +28,7 @@ Agent 会把起止秒数作为独立参数交给 Flow Music。你可以在同一
 | Windows PowerShell | macOS 或 Linux 终端 |
 | --- | --- |
 | `.\flowmusic.exe --version` | `./flowmusic --version` |
-| `.\runtime\python.exe -I -B examples\producer.py` | `./runtime/bin/python3.12 -I -B examples/producer.py` |
+| `.\runtime\python.exe -X utf8 -I -B examples\producer.py` | `./runtime/bin/python3.12 -X utf8 -I -B examples/producer.py` |
 
 打开 **`producer-demo/review.html`**，按空格播放，按 A、B 键随时切换。选区和两侧的声音都嵌在页面里，发给合作人只需一个文件。分享前请确认录音可以外发。
 
@@ -85,7 +85,7 @@ macOS 和 Linux 的 `command` 指向解压后的 `flowmusic`。共 **38 个 MCP 
 
 ## 先听一遍短视频配乐
 
-运行 `./runtime/bin/python3.12 -I -B examples/demo.py --zh`，Windows 用 `.\runtime\python.exe -I -B examples\demo.py --zh`。打开 **`demo-zh/daybreak-15-30-60.html`**，点击「大景揭晓」听三个版本的落点。ZIP 里还有双声道 WAV、时间线、CSV 标记和质检报告。
+运行 `./runtime/bin/python3.12 -X utf8 -I -B examples/demo.py --zh`，Windows 用 `.\runtime\python.exe -X utf8 -I -B examples\demo.py --zh`。打开 **`demo-zh/daybreak-15-30-60.html`**，点击「大景揭晓」听三个版本的落点。ZIP 里还有双声道 WAV、时间线、CSV 标记和质检报告。
 
 [24 套模板](examples/shorts/) · [分轨清单](examples/local/remix.toml) · [系列项目](examples/series.toml) · [命令手册](docs/USAGE.md) · [源码安装](docs/INSTALL.md#源码安装) · [参与开发](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
 

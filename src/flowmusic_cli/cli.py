@@ -14,7 +14,9 @@ from .runtime import run
 
 def emit(payload: Row, as_json: bool) -> None:
     if as_json:
-        click.echo(json.dumps(clean(payload), ensure_ascii=False, allow_nan=False))
+        # A pipe may inherit a legacy Windows encoding. Keep JSON decodable by UTF-8 agents.
+        escape = (sys.stdout.encoding or "").lower() not in {"utf-8", "utf8"}
+        click.echo(json.dumps(clean(payload), ensure_ascii=escape, allow_nan=False))
     else:
         Console().print_json(data=clean(payload), ensure_ascii=False)
 

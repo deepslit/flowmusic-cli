@@ -26,7 +26,7 @@ Get-FileHash "$name.zip" -Algorithm SHA256
 Expand-Archive "$name.zip" -DestinationPath .
 Set-Location $name
 .\flowmusic.exe --version
-.\runtime\python.exe -I -B examples\producer.py
+.\runtime\python.exe -X utf8 -I -B examples\producer.py
 ```
 
 ### macOS and Linux
@@ -39,7 +39,7 @@ grep -F "  $name.tar.gz" SHA256SUMS.txt | shasum -a 256 -c -
 tar -xzf "$name.tar.gz"
 cd "$name"
 ./flowmusic --version
-./runtime/bin/python3.12 -I -B examples/producer.py
+./runtime/bin/python3.12 -X utf8 -I -B examples/producer.py
 ```
 
 Open `producer-demo/review.html`. Keep the whole directory together when moving it. For MCP set the absolute path to the launcher and point `--root` at a dedicated media directory. The account store is separate. Online access needs your own account and a desktop session with Chrome for login. Set `FLOWMUSIC_CHROME_PATH` if Chrome is in a custom location.

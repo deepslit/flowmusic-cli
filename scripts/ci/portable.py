@@ -1,6 +1,7 @@
 """Build a relocatable CLI from a clean uv-managed CPython and locked dependencies."""
 
 import hashlib
+import json
 import os
 import platform
 import shutil
@@ -17,7 +18,7 @@ WINDOWS = os.name == "nt"
 LAUNCHER = """#!/bin/sh
 set -eu
 base=$(CDPATH= cd -P "${0%/*}" && pwd)
-exec "$base/runtime/bin/python3.12" -I -B -m flowmusic_cli "$@"
+exec "$base/runtime/bin/python3.12" -X utf8 -I -B -m flowmusic_cli "$@"
 """
 
 
@@ -174,7 +175,7 @@ def pack(folder: Path, archive: Path) -> None:
 
 
 def verify(archive: Path, stage: Path, dirname: str) -> None:
-    work = stage / "clean install"
+    work = stage / "音乐 clean install"
     work.mkdir()
     if WINDOWS:
         with ZipFile(archive) as zipped:
@@ -185,7 +186,7 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
     dest = work / dirname
     python = dest / ("runtime/python.exe" if WINDOWS else "runtime/bin/python3.12")
     if not WINDOWS:
-        print("Loaded", run(python, "-I", "-B", "-c", LOADED_PYTHON, cwd=work))
+        print("Loaded", run(python, "-X", "utf8", "-I", "-B", "-c", LOADED_PYTHON, cwd=work))
     if sys.platform == "darwin":
         audit_macos(dest, work)
     os.environ["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32") if WINDOWS else ""
@@ -194,6 +195,8 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
     verify_audio(python, dest, work)
     run(
         python,
+        "-X",
+        "utf8",
         "-I",
         "-B",
         "-c",
@@ -202,11 +205,11 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
         cwd=work,
     )
     cli = dest / ("flowmusic.exe" if WINDOWS else "flowmusic")
-    run(python, "-I", "-B", str(dest / "examples/producer.py"), cwd=work)
+    run(python, "-X", "utf8", "-I", "-B", str(dest / "examples/producer.py"), cwd=work)
     if not (work / "producer-demo/review.html").is_file():
         raise RuntimeError("Producer demo did not create the A/B page.")
     smoke(cli, python, work, dest / "examples/demo.py")
-    run(
+    report = run(
         cli,
         "audio",
         "audition",
@@ -217,17 +220,22 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
         "--end",
         "6",
         "--out-file",
-        "edit review.html",
+        "改编 review.html",
+        "--json",
         cwd=work,
     )
-    if not (work / "edit review.html").is_file():
-        raise RuntimeError("Missing audition page")
+    page = work / "改编 review.html"
+    if not page.is_file() or Path(json.loads(report)["preview"]) != page:
+        raise RuntimeError("Missing audition page or incorrect JSON path")
+    print("Verified UTF-8 CLI output for a relocated Unicode path.")
 
 
 def verify_audio(python: Path, dest: Path, work: Path) -> None:
     tool = dest / "runtime/flowmusic-tools" / ("ffmpeg.exe" if WINDOWS else "ffmpeg")
     found = run(
         python,
+        "-X",
+        "utf8",
         "-I",
         "-B",
         "-c",

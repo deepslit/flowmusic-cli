@@ -28,7 +28,7 @@ Extract the [archive for your CPU](docs/INSTALL.md). **Python, audio-only FFmpeg
 | PowerShell on Windows | Terminal on macOS or Linux |
 | --- | --- |
 | `.\flowmusic.exe --version` | `./flowmusic --version` |
-| `.\runtime\python.exe -I -B examples\producer.py` | `./runtime/bin/python3.12 -I -B examples/producer.py` |
+| `.\runtime\python.exe -X utf8 -I -B examples\producer.py` | `./runtime/bin/python3.12 -X utf8 -I -B examples/producer.py` |
 
 Open **`producer-demo/review.html`**. Press Space to play and A or B to switch takes. The HTML embeds just the selected excerpts, so you can share one file. Keep private audio private.
 
@@ -87,7 +87,7 @@ Google describes [Lyria 4’s reference audio, section and stem editing, and mul
 
 ## Hear it for yourself
 
-For a complete short-video session, run `./runtime/bin/python3.12 -I -B examples/demo.py` or `.\runtime\python.exe -I -B examples\demo.py`. Open **`demo/daybreak-15-30-60.html`**. Click *Wide shot* to compare where a reveal lands in each cut. The ZIP contains stereo WAVs, cue sheets, markers and a quality report.
+For a complete short-video session, run `./runtime/bin/python3.12 -X utf8 -I -B examples/demo.py` or `.\runtime\python.exe -X utf8 -I -B examples\demo.py`. Open **`demo/daybreak-15-30-60.html`**. Click *Wide shot* to compare where a reveal lands in each cut. The ZIP contains stereo WAVs, cue sheets, markers and a quality report.
 
 [24 templates](examples/shorts/) · [Mix stems](examples/local/remix.toml) · [Batch projects](examples/series.toml) · [Source install](docs/INSTALL.md#source) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 

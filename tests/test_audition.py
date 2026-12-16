@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -62,3 +63,16 @@ def test_audition_rejects_unsafe_or_invalid_requests(change: dict[str, object]) 
     args = dict(file="a.wav", revision="b.wav", start=0, end=1, out_file="page.html")
     with pytest.raises(Problem):
         run("audio_audition", args | change, sandbox=Path.cwd())
+
+
+def test_json_for_agents_on_a_legacy_pipe(tmp_path: Path) -> None:
+    output = subprocess.check_output(  # noqa: S603
+        [
+            sys.executable,
+            "-c",
+            "from flowmusic_cli.cli import emit; emit({'file':'音乐.wav'},True)",
+        ],
+        cwd=tmp_path,
+        env=os.environ | {"PYTHONIOENCODING": "cp936"},
+    )
+    assert json.loads(output.decode("utf-8")) == {"file": "音乐.wav"}

@@ -58,7 +58,7 @@ async def mcp(binary: Path, work: Path) -> None:
 def smoke(binary: Path, python: Path, work: Path, demo: Path = ROOT / "examples/demo.py") -> None:
     if run(binary, "--version", cwd=work) != f"flowmusic, version {VERSION}":
         raise RuntimeError("Installed version does not match project.")
-    run(python, "-I", "-B", str(demo), cwd=work)
+    run(python, "-X", "utf8", "-I", "-B", str(demo), cwd=work)
     with ZipFile(work / "demo/daybreak.zip") as archive:
         if archive.testzip() or len(archive.namelist()) != 11:
             raise RuntimeError("Bad ZIP.")
