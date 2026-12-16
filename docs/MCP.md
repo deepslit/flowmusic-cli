@@ -2,13 +2,13 @@
 
 ## 本机 stdio
 
-在客户端中合并以下配置。Windows 路径适用于本机，移动仓库后更新可执行文件位置。
+在客户端中合并以下配置。示例使用 Windows 便携包。Mac 和 Linux 请指向解压目录中的 `flowmusic`，同时换成自己的媒体目录。
 
 ```json
 {
   "mcpServers": {
     "flowmusic": {
-      "command": "C:\\tools\\flowmusic-cli\\.venv\\Scripts\\flowmusic.exe",
+      "command": "C:/tools/flowmusic/flowmusic.exe",
       "args": ["--profile", "studio", "mcp", "run", "--root", "C:\\media\\soundtracks"]
     }
   }
@@ -37,7 +37,7 @@
 
 ## 0.3 制作工具
 
-服务现有 37 个共享工具。新增的离线命令包括 audio_cut、audio_loop、audio_remix、audio_beats、audio_validate、score_align、score_pack、library_add、library_list、library_show、library_update、library_compare 和 data_audit。素材库会在当前 profile 保存本地索引。只能操作媒体根目录内的文件。
+服务现有 38 个共享工具。`audio_audition` 使用 `file`、`revision`、`start`、`end`、`out_file` 和可选的 `context` 生成本地 A/B 试听页。详见[制作人手册](PRODUCER.md#中文)。新增的离线命令包括 audio_cut、audio_loop、audio_remix、audio_beats、audio_validate、score_align、score_pack、library_add、library_list、library_show、library_update、library_compare 和 data_audit。素材库会在当前 profile 保存本地索引。只能操作媒体根目录内的文件。
 
 batch_campaign 默认只允许 dry_run=true。实际执行及 data_repair 须开启 --allow-generation，补下载只访问已有资产。data_reconcile 仅供本机 CLI 在确知扣费时使用。命令细节见 [制作与交付](STUDIO.md)。
 
@@ -47,7 +47,7 @@ batch_campaign 默认只允许 dry_run=true。实际执行及 data_repair 须开
 
 ## Agent Skill
 
-仓库源文件位于 [SKILL.md](../skills/flowmusic-cli/SKILL.md)。用以下命令重新同步到三套个人技能目录。已有非托管同名技能时停止。客户端可能需要重启或开启新对话才能发现。
+便携版和仓库都包含 [SKILL.md](../skills/flowmusic-cli/SKILL.md)。在源码仓库用以下命令重新同步到三套个人技能目录。已有非托管同名技能时停止。客户端可能需要重启或开启新对话才能发现。
 
 ```powershell
 uv run python scripts/dev/sync_skill.py

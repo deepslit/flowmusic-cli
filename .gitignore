@@ -34,6 +34,7 @@ sharpit-report.json
 .DS_Store
 /demo/
 /demo-zh/
+/producer-demo/
 /profiles/
 /AGENTS.md
 /PLAN.md

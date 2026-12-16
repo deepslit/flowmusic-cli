@@ -1,6 +1,6 @@
 # 使用指南
 
-在仓库目录运行 `uv sync --locked`，然后使用 `uv run flowmusic`。Windows 已同步时可以直接运行 `.venv\Scripts\flowmusic.exe`。下文把这两个入口简写成 `flowmusic`。日常请求使用 HTTP，Chrome 仅用于登录。裁剪和解码缺失的 WAV 分轨需要 PATH 上有 ffmpeg。
+[便携版](INSTALL.md#中文安装说明)使用 `./flowmusic`，Windows 用 `.\flowmusic.exe`，已内置 FFmpeg。源码环境使用 `uv run flowmusic`，需另装 FFmpeg。下文简写为 `flowmusic`。日常请求使用 HTTP，Chrome 仅用于登录。参考音频、局部重写与 A/B 试听见[制作人手册](PRODUCER.md#中文)。
 
 [0.3 制作与交付指南](STUDIO.md) 涵盖素材库、A/B 试听、分轨混音、实测节奏、系列总预算、文件修复和未决费用处理。
 

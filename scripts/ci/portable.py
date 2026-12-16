@@ -66,20 +66,40 @@ def assemble(stage: Path, folder: Path, uv: Path) -> None:
     run(uv, *options, str(wheel), cwd=stage)
     # Generated console scripts use build-host shebangs. Use our relative launcher instead.
     for child in target.iterdir():
-        if child.name != "bin":
+        if child.name not in {"bin", "Scripts"}:
             shutil.move(child, packages / child.name)
-    for name in ("LICENSE", "README.md", "README.zh-CN.md", "SECURITY.md"):
+    shutil.copyfile(deps, folder / "dependencies.txt")
+    add_resources(folder, runtime)
+
+
+def add_resources(folder: Path, runtime: Path) -> None:
+    for name in (
+        "LICENSE",
+        "README.md",
+        "README.zh-CN.md",
+        "SECURITY.md",
+        "CONTRIBUTING.md",
+        "pyproject.toml",
+    ):
         shutil.copyfile(ROOT / name, folder / name)
     git = shutil.which("git")
     if not git:
         raise RuntimeError("git required for public documentation and examples")
     tracked = run(
-        Path(git), "ls-files", "-z", "--", "examples", "docs", "skills/flowmusic-cli", cwd=ROOT
+        Path(git),
+        "ls-files",
+        "-z",
+        "--",
+        "examples",
+        "docs",
+        "skills/flowmusic-cli",
+        "scripts/ci/windows.c",
+        "scripts/ci/build_ffmpeg.sh",
+        cwd=ROOT,
     )
     for name in tracked.rstrip("\0").split("\0"):
         (folder / name).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(ROOT / name, folder / name)
-    shutil.copyfile(deps, folder / "dependencies.txt")
     tools = ROOT / "dist/tools"
     private_bin = runtime / "flowmusic-tools"
     private_bin.mkdir()
@@ -182,6 +202,9 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
         cwd=work,
     )
     cli = dest / ("flowmusic.exe" if WINDOWS else "flowmusic")
+    run(python, "-I", "-B", str(dest / "examples/producer.py"), cwd=work)
+    if not (work / "producer-demo/review.html").is_file():
+        raise RuntimeError("Producer demo did not create the A/B page.")
     smoke(cli, python, work, dest / "examples/demo.py")
     run(
         cli,
