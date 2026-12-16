@@ -13,6 +13,12 @@
 
 [先听一遍](#先听一遍) · [24 套模板](examples/shorts/) · [制作指南](docs/STUDIO.md) · [MCP 配置](docs/MCP.md) · [参与开发](CONTRIBUTING.md)
 
+## macOS 和 Linux 安装
+
+在 **[GitHub Releases](https://github.com/deepslit/flowmusic-cli/releases/latest)** 下载便携包。苹果芯片 Mac 选 `macos-arm64`，Intel Mac 选 `macos-x86_64`。Linux 支持基于 glibc 的 x86_64 和 ARM64 系统。包内含 Python 3.12、CLI、MCP 服务和示例，使用本地音频功能还需安装 FFmpeg。
+
+[选择架构、校验并运行](docs/INSTALL.md#中文安装说明)
+
 ## 先听一遍
 
 准备好 [uv](https://docs.astral.sh/uv/) 和 [FFmpeg](https://ffmpeg.org/download.html)，确保终端里能运行 `ffmpeg`。首次启动会下载 Python 依赖。示例在本地合成电钢琴、贝斯和底鼓，**不用准备素材、登录账号或消耗额度**。

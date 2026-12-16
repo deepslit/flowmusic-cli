@@ -22,3 +22,7 @@ On Python 3.12 also run `uv run pytest --sharpit tests/test_extra.py::test_usage
 - Update both READMEs when changing the quick start. Use conventional commit messages and sign off your own contributions with `git commit -s` under the [Developer Certificate of Origin](https://developercertificate.org/).
 
 To check the review player, run `uv run python examples/demo.py` in a clean checkout. The demo refuses to overwrite an existing output folder.
+
+CI also runs `uv run python scripts/ci/check_install.py` to build a wheel, install it outside the checkout and exercise the installed CLI, demo, audio checks and MCP stdio. The matrix includes Windows, Ubuntu x86_64 and Apple silicon on Python 3.11 and 3.12, plus Intel macOS and Ubuntu ARM64 on Python 3.12.
+
+To prepare portable archives, maintainers create a draft GitHub release targeting the exact SHA of main, named `v` followed by the package version. Dispatch the Portable archives workflow on that commit. It packages uv-managed CPython 3.12 with the locked runtime dependencies, extracts and tests each archive and uploads to that draft only. Verify all checks, the four archives, wheel and checksums before publishing. Do not commit runtimes or generated media.

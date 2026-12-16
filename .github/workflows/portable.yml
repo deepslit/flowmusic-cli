@@ -1,0 +1,52 @@
+name: Portable archives
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+          - os: macos-15
+            target: macos-arm64
+          - os: macos-15-intel
+            target: macos-x86_64
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - uses: ./.github/actions/ffmpeg
+      - name: Package native dependencies and test a relocated install
+        shell: bash
+        env:
+          UV_PYTHON_INSTALL_DIR: ${{ runner.temp }}/standalone
+        run: |
+          set -euo pipefail
+          uv sync --locked --managed-python --python 3.12
+          .venv/bin/python scripts/ci/portable.py
+          .venv/bin/python -c 'from importlib.metadata import version; print("VERSION=" + version("flowmusic-cli"))' >> "$GITHUB_ENV"
+      - name: Upload only to the matching draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          draft=$(gh release view "$tag" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')
+          test "$draft" = "$GITHUB_SHA"
+          gh release upload "$tag" "dist/flowmusic-$VERSION-$TARGET.tar.gz"

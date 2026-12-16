@@ -15,7 +15,21 @@ runs:
       env:
         HOMEBREW_NO_AUTO_UPDATE: "1"
         HOMEBREW_NO_INSTALL_CLEANUP: "1"
-      run: command -v ffmpeg || brew install ffmpeg
+      run: |
+        if command -v ffmpeg >/dev/null; then
+          exit 0
+        fi
+        if [[ "$(uname -m)" == x86_64 ]]; then
+          # Keep Intel jobs independent of Homebrew's source builds. CI only.
+          req="$RUNNER_TEMP/ffmpeg.txt"
+          ffdir="$RUNNER_TEMP/ffmpeg-tool"
+          echo "imageio-ffmpeg==0.6.0 --hash=sha256:9d2baaf867088508d4a3458e61eeb30e945c4ad8016025545f66c4b5aaef0a61" > "$req"
+          uv pip install --target "$ffdir" --no-deps --require-hashes --only-binary :all: -r "$req"
+          ln -s "$ffdir"/imageio_ffmpeg/binaries/ffmpeg-* "$ffdir/ffmpeg"
+          echo "$ffdir" >> "$GITHUB_PATH"
+        else
+          brew install ffmpeg
+        fi
     - if: runner.os == 'Windows'
       shell: pwsh
       run: if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }

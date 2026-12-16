@@ -13,6 +13,12 @@ Give **flowmusic-cli** a music bed and an optional voice track. Get 15, 30 and 6
 
 [Run the demo](#hear-it-for-yourself) · [24 templates](examples/shorts/) · [CLI & MCP](#automate-the-edit) · [Contribute](CONTRIBUTING.md)
 
+## macOS and Linux
+
+Get the **[portable download](https://github.com/deepslit/flowmusic-cli/releases/latest)** for your system. Choose macOS `arm64` for Apple silicon or `x86_64` for Intel. Linux builds cover glibc systems on `x86_64` and `arm64`. The archives include Python 3.12, the CLI, MCP server and examples. Install FFmpeg separately.
+
+[Install and verify your download](docs/INSTALL.md) · [中文安装说明](docs/INSTALL.md#中文安装说明)
+
 ## Hear it for yourself
 
 Install [uv](https://docs.astral.sh/uv/) and put [FFmpeg](https://ffmpeg.org/download.html) on your PATH. The first run downloads the Python dependencies. The demo synthesizes its own piano, bass and kick locally. **No account, API key or credits required.**
