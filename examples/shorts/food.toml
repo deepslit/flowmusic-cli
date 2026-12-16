@@ -1,0 +1,44 @@
+[project]
+name = "food-01"
+style = "food"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 106
+prompt = "美食探店。松弛爵士吉他和摇摆鼓，烟火气，保留环境声。段落走向 招牌菜/进店/试吃口感/位置价格。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "招牌菜"
+start = 0.0
+end = 3.6
+offset = 0.0
+gain_db = -6
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "进店"
+start = 3.6
+end = 10.2
+offset = 3.6
+gain_db = -12
+
+[[cues]]
+track = "bed"
+label = "试吃口感"
+start = 10.2
+end = 24.3
+offset = 10.2
+gain_db = -18
+
+[[cues]]
+track = "bed"
+label = "位置价格"
+start = 24.3
+end = 30.0
+offset = 24.3
+gain_db = -15
+fade_out = 0.6

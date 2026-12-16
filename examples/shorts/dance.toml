@@ -1,0 +1,44 @@
+[project]
+name = "dance-01"
+style = "dance"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 120
+prompt = "舞蹈练习。清晰八拍律动，固定速度，鼓组分明，末拍干收。段落走向 预备/基础步/组合/定格。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "预备"
+start = 0.0
+end = 3.0
+offset = 0.0
+gain_db = -9
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "基础步"
+start = 3.0
+end = 10.8
+offset = 3.0
+gain_db = -8
+
+[[cues]]
+track = "bed"
+label = "组合"
+start = 10.8
+end = 27.0
+offset = 10.8
+gain_db = -4
+
+[[cues]]
+track = "bed"
+label = "定格"
+start = 27.0
+end = 30.0
+offset = 27.0
+gain_db = -7
+fade_out = 0.6

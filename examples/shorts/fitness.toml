@@ -1,0 +1,44 @@
+[project]
+name = "fitness-01"
+style = "fitness"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 128
+prompt = "运动跟练。匀速电子舞曲，清晰四拍底鼓，避免变速。段落走向 热身/动作示范/跟练/放松。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "热身"
+start = 0.0
+end = 3.0
+offset = 0.0
+gain_db = -10
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "动作示范"
+start = 3.0
+end = 7.5
+offset = 3.0
+gain_db = -17
+
+[[cues]]
+track = "bed"
+label = "跟练"
+start = 7.5
+end = 26.7
+offset = 7.5
+gain_db = -7
+
+[[cues]]
+track = "bed"
+label = "放松"
+start = 26.7
+end = 30.0
+offset = 26.7
+gain_db = -14
+fade_out = 0.6

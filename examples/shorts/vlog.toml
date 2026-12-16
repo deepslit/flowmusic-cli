@@ -1,0 +1,44 @@
+[project]
+name = "vlog-01"
+style = "vlog"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 84
+prompt = "生活日记。松软磁带鼓和温暖原声吉他，平实自然。段落走向 今日片段/日常/小惊喜/晚安。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "今日片段"
+start = 0.0
+end = 3.9
+offset = 0.0
+gain_db = -9
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "日常"
+start = 3.9
+end = 16.5
+offset = 3.9
+gain_db = -14
+
+[[cues]]
+track = "bed"
+label = "小惊喜"
+start = 16.5
+end = 25.8
+offset = 16.5
+gain_db = -7
+
+[[cues]]
+track = "bed"
+label = "晚安"
+start = 25.8
+end = 30.0
+offset = 25.8
+gain_db = -12
+fade_out = 0.6

@@ -1,0 +1,44 @@
+[project]
+name = "news-01"
+style = "news"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 114
+prompt = "资讯速报。节制的电子脉冲，稳定短音，避免戏剧化渲染。段落走向 标题/事实/背景/总结。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "标题"
+start = 0.0
+end = 2.4
+offset = 0.0
+gain_db = -9
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "事实"
+start = 2.4
+end = 14.4
+offset = 2.4
+gain_db = -19
+
+[[cues]]
+track = "bed"
+label = "背景"
+start = 14.4
+end = 25.8
+offset = 14.4
+gain_db = -17
+
+[[cues]]
+track = "bed"
+label = "总结"
+start = 25.8
+end = 30.0
+offset = 25.8
+gain_db = -14
+fade_out = 0.6

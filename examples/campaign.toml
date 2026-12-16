@@ -1,0 +1,19 @@
+[project]
+name = "coffee-launch"
+style = "commerce"
+seconds = 30
+
+[[tracks]]
+id = "teaser"
+prompt = "咖啡新品预告，低音拨弦配短促拍手，开头两秒有记忆点，纯音乐"
+bpm = 120
+
+[[tracks]]
+id = "explainer"
+prompt = "店员讲解冲煮，电钢琴与鼓刷，减少中频，给口播留白，纯音乐"
+bpm = 84
+
+[[tracks]]
+id = "store"
+prompt = "周末门店探访，轻快小号与摇摆吉他，街区感，结尾明确收束，纯音乐"
+bpm = 108

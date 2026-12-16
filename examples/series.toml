@@ -1,0 +1,6 @@
+# 同一天的三条短视频，每份清单独立配乐和混音，使用同一笔总预算。
+projects = [
+    "shorts/commerce.toml",
+    "shorts/tutorial.toml",
+    "shorts/food.toml",
+]

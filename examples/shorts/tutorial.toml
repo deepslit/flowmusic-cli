@@ -1,0 +1,44 @@
+[project]
+name = "tutorial-01"
+style = "tutorial"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 100
+prompt = "实操教程。木琴短音和干净的电子脉冲，步骤间轻提示。段落走向 成品先看/拆分步骤/关键操作/结果复盘。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "成品先看"
+start = 0.0
+end = 3.0
+offset = 0.0
+gain_db = -8
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "拆分步骤"
+start = 3.0
+end = 12.6
+offset = 3.0
+gain_db = -17
+
+[[cues]]
+track = "bed"
+label = "关键操作"
+start = 12.6
+end = 25.5
+offset = 12.6
+gain_db = -20
+
+[[cues]]
+track = "bed"
+label = "结果复盘"
+start = 25.5
+end = 30.0
+offset = 25.5
+gain_db = -10
+fade_out = 0.6

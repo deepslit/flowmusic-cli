@@ -1,0 +1,44 @@
+[project]
+name = "beauty-01"
+style = "beauty"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 102
+prompt = "美妆护肤。通透的梦幻流行合成器，细腻高频闪光。段落走向 妆效/产品/手法/前后对照。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "妆效"
+start = 0.0
+end = 2.7
+offset = 0.0
+gain_db = -6
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "产品"
+start = 2.7
+end = 8.4
+offset = 2.7
+gain_db = -14
+
+[[cues]]
+track = "bed"
+label = "手法"
+start = 8.4
+end = 24.0
+offset = 8.4
+gain_db = -17
+
+[[cues]]
+track = "bed"
+label = "前后对照"
+start = 24.0
+end = 30.0
+offset = 24.0
+gain_db = -7
+fade_out = 0.6

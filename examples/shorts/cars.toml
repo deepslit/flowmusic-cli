@@ -1,0 +1,44 @@
+[project]
+name = "cars-01"
+style = "cars"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 126
+prompt = "汽车展示。脉动低频与冷感合成器，给引擎留声场。段落走向 车灯/外观/行驶原声/全车定格。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "车灯"
+start = 0.0
+end = 2.7
+offset = 0.0
+gain_db = -8
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "外观"
+start = 2.7
+end = 12.3
+offset = 2.7
+gain_db = -6
+
+[[cues]]
+track = "bed"
+label = "行驶原声"
+start = 12.3
+end = 25.5
+offset = 12.3
+gain_db = -19
+
+[[cues]]
+track = "bed"
+label = "全车定格"
+start = 25.5
+end = 30.0
+offset = 25.5
+gain_db = -7
+fade_out = 0.6

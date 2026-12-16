@@ -1,0 +1,44 @@
+[project]
+name = "commerce-01"
+style = "commerce"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 120
+prompt = "好物带货。明亮放克贝斯，拍手切分，收尾干净利落。段落走向 痛点/展示用法/效果证据/行动提示。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "痛点"
+start = 0.0
+end = 3.0
+offset = 0.0
+gain_db = -7
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "展示用法"
+start = 3.0
+end = 11.4
+offset = 3.0
+gain_db = -15
+
+[[cues]]
+track = "bed"
+label = "效果证据"
+start = 11.4
+end = 24.6
+offset = 11.4
+gain_db = -10
+
+[[cues]]
+track = "bed"
+label = "行动提示"
+start = 24.6
+end = 30.0
+offset = 24.6
+gain_db = -15
+fade_out = 0.6

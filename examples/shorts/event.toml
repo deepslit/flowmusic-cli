@@ -1,0 +1,44 @@
+[project]
+name = "event-01"
+style = "event"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 132
+prompt = "活动回顾。渐进电子流行，现场感鼓组，高潮宽阔。段落走向 入场/现场花絮/全场高潮/合影。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "入场"
+start = 0.0
+end = 3.3
+offset = 0.0
+gain_db = -10
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "现场花絮"
+start = 3.3
+end = 13.8
+offset = 3.3
+gain_db = -12
+
+[[cues]]
+track = "bed"
+label = "全场高潮"
+start = 13.8
+end = 25.8
+offset = 13.8
+gain_db = -5
+
+[[cues]]
+track = "bed"
+label = "合影"
+start = 25.8
+end = 30.0
+offset = 25.8
+gain_db = -8
+fade_out = 0.6

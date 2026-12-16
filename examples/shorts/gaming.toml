@@ -1,0 +1,44 @@
+[project]
+name = "gaming-01"
+style = "gaming"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 150
+prompt = "游戏集锦。紧凑碎拍，合成器琶音上行，爆发后短停。段落走向 高光预告/局势铺垫/连击/战绩。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "高光预告"
+start = 0.0
+end = 2.4
+offset = 0.0
+gain_db = -5
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "局势铺垫"
+start = 2.4
+end = 10.8
+offset = 2.4
+gain_db = -14
+
+[[cues]]
+track = "bed"
+label = "连击"
+start = 10.8
+end = 26.4
+offset = 10.8
+gain_db = -6
+
+[[cues]]
+track = "bed"
+label = "战绩"
+start = 26.4
+end = 30.0
+offset = 26.4
+gain_db = -10
+fade_out = 0.6

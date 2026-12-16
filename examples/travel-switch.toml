@@ -1,0 +1,44 @@
+[project]
+name = "night-market"
+style = "travel"
+seconds = 30
+
+[[tracks]]
+id = "street"
+prompt = "夜市开灯，松弛的指弹吉他，轻沙锤，温暖，纯音乐"
+bpm = 90
+
+[[tracks]]
+id = "crowd"
+prompt = "穿行于灯火和人潮，活泼的放克贝斯与明亮电钢琴，纯音乐"
+bpm = 120
+
+[[cues]]
+track = "street"
+label = "巷口亮灯"
+start = 0
+end = 9.5
+gain_db = -10
+fade_in = 0.35
+fade_out = 0.5
+
+# 中间留 1.5 秒给现场收音
+[[cues]]
+track = "crowd"
+label = "摊位快切"
+start = 11
+end = 25
+offset = 4
+gain_db = -6
+fade_in = 0.2
+fade_out = 0.3
+
+[[cues]]
+track = "street"
+label = "回望街口"
+start = 25
+end = 30
+offset = 12
+gain_db = -11
+fade_in = 0.25
+fade_out = 0.8

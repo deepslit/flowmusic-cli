@@ -1,0 +1,44 @@
+[project]
+name = "podcast-01"
+style = "podcast"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 78
+prompt = "播客切片。温暖低音与稀疏和弦，持续轻脉冲，没有抢耳主奏。段落走向 金句/对话/重点原声/片尾。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "金句"
+start = 0.0
+end = 2.4
+offset = 0.0
+gain_db = -14
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "对话"
+start = 2.4
+end = 14.1
+offset = 2.4
+gain_db = -22
+
+[[cues]]
+track = "bed"
+label = "重点原声"
+start = 14.1
+end = 27.9
+offset = 14.1
+gain_db = -25
+
+[[cues]]
+track = "bed"
+label = "片尾"
+start = 27.9
+end = 30.0
+offset = 27.9
+gain_db = -10
+fade_out = 0.6

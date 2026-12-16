@@ -1,0 +1,44 @@
+[project]
+name = "drama-01"
+style = "drama"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 82
+prompt = "剧情短片。低弦悬念，逐渐增强，反转用单颗钢琴音。段落走向 冲突/对白/揭示/悬念。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "冲突"
+start = 0.0
+end = 3.3
+offset = 0.0
+gain_db = -8
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "对白"
+start = 3.3
+end = 18.6
+offset = 3.3
+gain_db = -22
+
+[[cues]]
+track = "bed"
+label = "揭示"
+start = 18.6
+end = 26.1
+offset = 18.6
+gain_db = -9
+
+[[cues]]
+track = "bed"
+label = "悬念"
+start = 26.1
+end = 30.0
+offset = 26.1
+gain_db = -14
+fade_out = 0.6

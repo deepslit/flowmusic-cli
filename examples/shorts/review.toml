@@ -1,0 +1,44 @@
+[project]
+name = "review-01"
+style = "review"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 112
+prompt = "数码测评。极简合成器与短促机械打击乐，稳拍，少旋律。段落走向 核心结论/实测/对比/购买建议。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "核心结论"
+start = 0.0
+end = 2.4
+offset = 0.0
+gain_db = -8
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "实测"
+start = 2.4
+end = 12.0
+offset = 2.4
+gain_db = -17
+
+[[cues]]
+track = "bed"
+label = "对比"
+start = 12.0
+end = 23.4
+offset = 12.0
+gain_db = -13
+
+[[cues]]
+track = "bed"
+label = "购买建议"
+start = 23.4
+end = 30.0
+offset = 23.4
+gain_db = -16
+fade_out = 0.6

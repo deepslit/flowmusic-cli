@@ -1,0 +1,44 @@
+[project]
+name = "craft-01"
+style = "craft"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 98
+prompt = "手作过程。细小沙锤、原木敲击与指弹吉他，耐心渐进。段落走向 材料/制作/细节原声/成品。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "材料"
+start = 0.0
+end = 3.6
+offset = 0.0
+gain_db = -9
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "制作"
+start = 3.6
+end = 15.6
+offset = 3.6
+gain_db = -12
+
+[[cues]]
+track = "bed"
+label = "细节原声"
+start = 15.6
+end = 24.9
+offset = 15.6
+gain_db = -19
+
+[[cues]]
+track = "bed"
+label = "成品"
+start = 24.9
+end = 30.0
+offset = 24.9
+gain_db = -6
+fade_out = 0.6

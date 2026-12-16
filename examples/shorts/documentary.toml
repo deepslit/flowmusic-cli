@@ -1,0 +1,44 @@
+[project]
+name = "documentary-01"
+style = "documentary"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 72
+prompt = "人物纪实。克制的毡音钢琴与低弦，长呼吸，访谈留白。段落走向 环境/访谈/转折/人物余韵。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "环境"
+start = 0.0
+end = 4.8
+offset = 0.0
+gain_db = -10
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "访谈"
+start = 4.8
+end = 16.8
+offset = 4.8
+gain_db = -21
+
+[[cues]]
+track = "bed"
+label = "转折"
+start = 16.8
+end = 25.2
+offset = 16.8
+gain_db = -13
+
+[[cues]]
+track = "bed"
+label = "人物余韵"
+start = 25.2
+end = 30.0
+offset = 25.2
+gain_db = -9
+fade_out = 0.6

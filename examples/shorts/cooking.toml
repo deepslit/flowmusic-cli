@@ -1,0 +1,44 @@
+[project]
+name = "cooking-01"
+style = "cooking"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 118
+prompt = "烹饪食谱。俏皮拨弦和木块敲击，锅铲声处轻收。段落走向 成品/备料/下锅原声/摆盘。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "成品"
+start = 0.0
+end = 3.0
+offset = 0.0
+gain_db = -7
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "备料"
+start = 3.0
+end = 10.8
+offset = 3.0
+gain_db = -13
+
+[[cues]]
+track = "bed"
+label = "下锅原声"
+start = 10.8
+end = 24.9
+offset = 10.8
+gain_db = -19
+
+[[cues]]
+track = "bed"
+label = "摆盘"
+start = 24.9
+end = 30.0
+offset = 24.9
+gain_db = -7
+fade_out = 0.6

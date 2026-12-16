@@ -1,0 +1,44 @@
+[project]
+name = "unboxing-01"
+style = "unboxing"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 104
+prompt = "开箱展示。颗粒弹拨和轻快低音，给包装原声留白。段落走向 露出包装/拆封原声/细节特写/全貌。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "露出包装"
+start = 0.0
+end = 4.2
+offset = 0.0
+gain_db = -9
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "拆封原声"
+start = 4.2
+end = 13.5
+offset = 4.2
+gain_db = -21
+
+[[cues]]
+track = "bed"
+label = "细节特写"
+start = 13.5
+end = 25.2
+offset = 13.5
+gain_db = -12
+
+[[cues]]
+track = "bed"
+label = "全貌"
+start = 25.2
+end = 30.0
+offset = 25.2
+gain_db = -6
+fade_out = 0.6

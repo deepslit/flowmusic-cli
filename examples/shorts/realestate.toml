@@ -1,0 +1,44 @@
+[project]
+name = "realestate-01"
+style = "realestate"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 92
+prompt = "房产看房。轻奢钢琴和舒展弦乐，缓慢推进。段落走向 亮点/空间动线/采光细节/户型总结。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "亮点"
+start = 0.0
+end = 3.0
+offset = 0.0
+gain_db = -7
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "空间动线"
+start = 3.0
+end = 15.9
+offset = 3.0
+gain_db = -17
+
+[[cues]]
+track = "bed"
+label = "采光细节"
+start = 15.9
+end = 25.5
+offset = 15.9
+gain_db = -12
+
+[[cues]]
+track = "bed"
+label = "户型总结"
+start = 25.5
+end = 30.0
+offset = 25.5
+gain_db = -16
+fade_out = 0.6

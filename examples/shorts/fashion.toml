@@ -1,0 +1,44 @@
+[project]
+name = "fashion-01"
+style = "fashion"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 124
+prompt = "穿搭变装。四拍时装屋舞曲，停顿蓄力后重拍落地。段落走向 原造型/蓄力/变装卡点/定格。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "原造型"
+start = 0.0
+end = 4.2
+offset = 0.0
+gain_db = -12
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "蓄力"
+start = 4.2
+end = 9.0
+offset = 4.2
+gain_db = -16
+
+[[cues]]
+track = "bed"
+label = "变装卡点"
+start = 9.0
+end = 27.0
+offset = 9.0
+gain_db = -4
+
+[[cues]]
+track = "bed"
+label = "定格"
+start = 27.0
+end = 30.0
+offset = 27.0
+gain_db = -8
+fade_out = 0.6

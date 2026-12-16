@@ -1,0 +1,44 @@
+[project]
+name = "travel-01"
+style = "travel"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 96
+prompt = "旅行风光。宽阔氛围吉他，渐强大鼓，远景展开，尾音悠长。段落走向 地标/在路上/大景揭晓/余晖。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "地标"
+start = 0.0
+end = 3.6
+offset = 0.0
+gain_db = -10
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "在路上"
+start = 3.6
+end = 14.1
+offset = 3.6
+gain_db = -8
+
+[[cues]]
+track = "bed"
+label = "大景揭晓"
+start = 14.1
+end = 25.8
+offset = 14.1
+gain_db = -4
+
+[[cues]]
+track = "bed"
+label = "余晖"
+start = 25.8
+end = 30.0
+offset = 25.8
+gain_db = -11
+fade_out = 0.6

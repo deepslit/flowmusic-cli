@@ -1,0 +1,44 @@
+[project]
+name = "comedy-01"
+style = "comedy"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 110
+prompt = "搞笑反转。轻巧巴松和跳弓，包袱前收弱，反转用短音。段落走向 设定/误导/包袱前停顿/反转。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "设定"
+start = 0.0
+end = 5.1
+offset = 0.0
+gain_db = -13
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "误导"
+start = 5.1
+end = 18.9
+offset = 5.1
+gain_db = -16
+
+[[cues]]
+track = "bed"
+label = "包袱前停顿"
+start = 18.9
+end = 22.8
+offset = 18.9
+gain_db = -36
+
+[[cues]]
+track = "bed"
+label = "反转"
+start = 22.8
+end = 30.0
+offset = 22.8
+gain_db = -7
+fade_out = 0.6

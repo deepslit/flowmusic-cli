@@ -1,0 +1,44 @@
+[project]
+name = "pets-01"
+style = "pets"
+seconds = 30
+
+[[tracks]]
+id = "bed"
+bpm = 116
+prompt = "萌宠日常。尤克里里和跳跃木琴，轻盈好奇，结尾俏皮。段落走向 出场/观察/意外动作/表情特写。纯音乐，无人声。"
+duration = 45
+
+[[cues]]
+track = "bed"
+label = "出场"
+start = 0.0
+end = 3.3
+offset = 0.0
+gain_db = -8
+fade_in = 0.6
+
+[[cues]]
+track = "bed"
+label = "观察"
+start = 3.3
+end = 14.4
+offset = 3.3
+gain_db = -15
+
+[[cues]]
+track = "bed"
+label = "意外动作"
+start = 14.4
+end = 23.7
+offset = 14.4
+gain_db = -6
+
+[[cues]]
+track = "bed"
+label = "表情特写"
+start = 23.7
+end = 30.0
+offset = 23.7
+gain_db = -10
+fade_out = 0.6

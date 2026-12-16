@@ -1,0 +1,11 @@
+# 在本文件旁放入自己的两条分轨。未指定 seconds 时以最长轨为准。
+[[layers]]
+source = "drums.wav"
+gain_db = -9
+delay_ms = 0
+
+[[layers]]
+source = "other.wav"
+gain_db = -3
+mute = false
+solo = false
