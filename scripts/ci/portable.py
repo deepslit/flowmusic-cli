@@ -1,4 +1,4 @@
-"""Build a relocatable CLI from a clean uv-managed CPython and the locked wheels."""
+"""Build a relocatable CLI from a clean uv-managed CPython and locked dependencies."""
 
 import hashlib
 import os
@@ -36,6 +36,8 @@ def assemble(stage: Path, folder: Path, uv: Path) -> None:
         raise RuntimeError("Build only from an isolated uv-managed Python 3.12.")
     runtime = folder / "runtime"
     shutil.copytree(base, runtime, symlinks=True)
+    if sys.platform == "darwin":
+        relocate_macos(runtime)
     packages = runtime / "lib/python3.12/site-packages"
     packages.mkdir(exist_ok=True, parents=True)
     deps = stage / "dependencies.txt"
@@ -77,6 +79,41 @@ def assemble(stage: Path, folder: Path, uv: Path) -> None:
             raise RuntimeError(f"Nonportable link: {path.relative_to(folder)}")
 
 
+def relocate_macos(runtime: Path) -> None:
+    """Remove uv's installation prefix from the copied interpreter and library."""
+    tool = Path("/usr/bin/install_name_tool")
+    signer = Path("/usr/bin/codesign")
+    python = runtime / "bin/python3.12"
+    library = runtime / "lib/libpython3.12.dylib"
+    run(tool, "-id", f"@rpath/{library.name}", str(library), cwd=runtime)
+    run(signer, "--force", "--sign", "-", str(library), cwd=runtime)
+    for line in run(Path("/usr/bin/otool"), "-L", str(python), cwd=runtime).splitlines():
+        ref = line.strip().split(" (compatibility", 1)[0]
+        if ref.endswith("/" + library.name):
+            relative = f"@loader_path/../lib/{library.name}"
+            if ref != relative:
+                run(tool, "-change", ref, relative, str(python), cwd=runtime)
+                run(signer, "--force", "--sign", "-", str(python), cwd=runtime)
+            break
+
+
+# Ask the dynamic loader which library provided Py_GetVersion in the extracted process.
+LOADED_PYTHON = """
+import ctypes as c
+from pathlib import Path
+import sys
+
+info = (c.c_void_p * 4)()
+loader = c.CDLL(None)
+assert loader.dladdr(c.pythonapi.Py_GetVersion, c.byref(info))
+library = Path(c.string_at(info[0]).decode()).resolve()
+runtime = Path(sys.executable).resolve().parents[1]
+assert library.is_relative_to(runtime), library
+assert Path(sys.base_prefix).resolve() == runtime, sys.base_prefix
+print(library.relative_to(runtime))
+"""
+
+
 def verify(archive: Path, stage: Path, dirname: str) -> None:
     work = stage / "clean install"
     work.mkdir()
@@ -84,6 +121,7 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
         bundle.extractall(work, filter="data")
     dest = work / dirname
     python = dest / "runtime/bin/python3.12"
+    print("Loaded", run(python, "-I", "-B", "-c", LOADED_PYTHON, cwd=work))
     run(
         python,
         "-I",
