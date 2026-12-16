@@ -11,6 +11,8 @@
 
 ## English
 
+The Intel Mac archive builds two dependencies from the pinned sources. The portable download does not require Rust. Source installs on Intel Macs may require Rust, Xcode command line tools and Homebrew OpenSSL.
+
 Run `uname -m` in a native terminal. Download the matching archive and `SHA256SUMS.txt` from the same release. The builds target macOS 15 and Ubuntu 24.04. Older systems and musl distributions such as Alpine are untested. macOS archives are not Apple-notarized. If system policy blocks a download, use the [source installation](../README.md#hear-it-for-yourself).
 
 Install FFmpeg with `brew install ffmpeg` on macOS or `sudo apt-get update && sudo apt-get install ffmpeg` on Ubuntu. Python and uv do not need to be installed separately. Run the commands below in the download directory. Replace the first line with the appropriate filename **without** `.tar.gz`. Continue only if the checksum matches.
@@ -29,6 +31,8 @@ Open `demo/daybreak-15-30-60.html`. Keep the launcher together with its runtime.
 For optional online login, use a graphical session and install Google Chrome. You can set `FLOWMUSIC_CHROME_PATH` to the absolute path of your Chrome executable. Login opens a dedicated profile. Sign in yourself and close the new window. Chromium detection is best effort. Browser and account availability can vary. The demo does not require login.
 
 ## 中文安装说明
+
+Intel Mac 的便携包已经编译好两个需要从源码构建的依赖，使用便携包无需安装 Rust。在 Intel Mac 上从源码安装时可能还需 Rust、Xcode 命令行工具及 Homebrew OpenSSL。
 
 在原生终端运行 `uname -m`，对照上表下载对应的压缩包和同一版本的 `SHA256SUMS.txt`。构建环境为 macOS 15 和 Ubuntu 24.04。更老的系统及 Alpine 等 musl 发行版未验证。macOS 便携包未经 Apple 公证，若系统策略阻止运行，请使用[源码安装方式](../README.zh-CN.md#先听一遍)。
 

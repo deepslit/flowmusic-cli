@@ -37,6 +37,13 @@ jobs:
           UV_PYTHON_INSTALL_DIR: ${{ runner.temp }}/standalone
         run: |
           set -euo pipefail
+          if [[ "$TARGET" == macos-x86_64 ]]; then
+            export OPENSSL_STATIC=1
+            OPENSSL_DIR=$(brew --prefix openssl@3)
+            export OPENSSL_DIR
+            test -f "$OPENSSL_DIR/lib/libcrypto.a"
+            rustc --version
+          fi
           uv sync --locked --managed-python --python 3.12
           .venv/bin/python scripts/ci/portable.py
           .venv/bin/python -c 'from importlib.metadata import version; print("VERSION=" + version("flowmusic-cli"))' >> "$GITHUB_ENV"
@@ -49,4 +56,4 @@ jobs:
           tag="v$VERSION"
           draft=$(gh release view "$tag" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')
           test "$draft" = "$GITHUB_SHA"
-          gh release upload "$tag" "dist/flowmusic-$VERSION-$TARGET.tar.gz"
+          gh release upload "$tag" "dist/flowmusic-$VERSION-$TARGET.tar.gz" --clobber

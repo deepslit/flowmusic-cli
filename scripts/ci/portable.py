@@ -54,7 +54,10 @@ def assemble(stage: Path, folder: Path, uv: Path) -> None:
         "--target",
         str(target),
     )
-    run(uv, *options, "--require-hashes", "--only-binary", ":all:", "-r", str(deps), cwd=stage)
+    # Intel macOS requires the locked caio and cryptography source distributions.
+    intel = sys.platform == "darwin" and platform.machine() == "x86_64"
+    binary_flags = () if intel else ("--only-binary", ":all:")
+    run(uv, *options, "--require-hashes", *binary_flags, "-r", str(deps), cwd=stage)
     run(uv, *options, str(wheel), cwd=stage)
     # Generated console scripts use build-host shebangs. Use our relative launcher instead.
     for child in target.iterdir():
@@ -90,7 +93,23 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
         "pw = sync_playwright().start(); pw.stop()",
         cwd=work,
     )
+    if sys.platform == "darwin":
+        audit_macos(dest, work)
     smoke(dest / "flowmusic", python, work)
+
+
+def audit_macos(dest: Path, work: Path) -> None:
+    tool = Path("/usr/bin/otool")
+    shared = [p for p in dest.rglob("*") if p.suffix in {".dylib", ".so"} and p.is_file()]
+    shared.append(dest / "runtime/bin/python3.12")
+    for i in range(0, len(shared), 40):
+        log = run(tool, "-L", *(str(p) for p in shared[i : i + 40]), cwd=work)
+        for line in log.splitlines():
+            if line.startswith("\t") and line.strip().startswith(
+                ("/usr/local/", "/opt/homebrew/", "/Users/runner/", "/private/var/")
+            ):
+                raise RuntimeError(f"Nonportable macOS dependency: {line.strip()}")
+    print(f"Checked {len(shared)} macOS binaries for build-host paths.")
 
 
 def build() -> None:
