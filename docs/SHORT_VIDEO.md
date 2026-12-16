@@ -17,7 +17,7 @@
 
 ## 已有音乐或配音
 
-便携版已内置 FFmpeg。源码安装时将 FFmpeg 加入 PATH。把有权使用的 bed.wav 放在清单旁，运行下列命令。CLI 也可用 `uv run flowmusic`。路径相对清单文件解析，输出目录相对命令工作目录解析。
+先把 FFmpeg 加入 PATH。把有权使用的 bed.wav 放在清单旁，运行下列命令。CLI 也可用 `uv run flowmusic`。路径相对清单文件解析，输出目录相对命令工作目录解析。
 
 ```powershell
 flowmusic score template trip.toml --style travel --seconds 30 --source bed.wav

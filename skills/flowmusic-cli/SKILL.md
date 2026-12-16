@@ -7,7 +7,7 @@ description: Use Google Flow Music and Lyria 4 from an agent to plan and generat
 
 ## Account operations
 
-Use the configured executable, the portable `./flowmusic` (`.\flowmusic.exe` on Windows), or `uv run flowmusic` from source. Pass `--json` for automation. Use `--profile NAME` to select a dedicated Flow Music account.
+Use the absolute executable recorded at the bottom of this managed Skill. From the source checkout use `uv run --locked --no-dev flowmusic`. Pass `--json` for automation. Use `--profile NAME` to select a dedicated Flow Music account.
 
 1. Check `auth status`, `credits`, and `models` before chargeable work. If login is required, have the user sign in personally in the isolated Chrome window opened by `auth login` and then close it. Do not ask for pasted credentials.
 2. Confirm the user's intended budget if missing. Express the approved per-call limit with `--max-credits`. It checks estimates. Server prices and settlement can change. Compare raw token balances after each task. Gemini API billing is independent and requires separate authorization.
@@ -28,7 +28,7 @@ Use the configured executable, the portable `./flowmusic` (`.\flowmusic.exe` on 
 
 ## Short-video soundtracks
 
-- Start with `score styles` and choose a style for the edit. For local media use `score template trip.toml --style travel --source bed.wav --seconds 30`. Add `--voice narration.wav` for automatic ducking. Paths are relative to the manifest. Existing WAV, MP3, M4A, OGG and FLAC can be mixed without login. Portable builds include FFmpeg. Source installs need it on PATH.
+- Start with `score styles` and choose a style for the edit. For local media use `score template trip.toml --style travel --source bed.wav --seconds 30`. Add `--voice narration.wav` for automatic ducking. Paths are relative to the manifest. Existing WAV, MP3, M4A, OGG and FLAC can be mixed without login. Local audio processing needs FFmpeg on PATH.
 - Use `score export trip.toml` for one WAV and timeline or `score cuts trip.toml --lengths 15,30,60` for several lengths and a local HTML player. Share the preview with its WAV files. Short beds loop. Speech must fit the shortest cut. Beat hints come from target BPM. Check silence and levels with `audio inspect FILE`. These commands work offline.
 - For new music omit source, add `--topic`, then preview with `score run FILE --dry-run`. Use `batch run FILE --dry-run` for tracks only. Report both new and total estimated credits. Check authorization before generating. The runs use Flow Music Lyria 4. Pass the approved total with `--max-credits N`. Keep project name, track IDs, output paths and profile stable across retries. Inspect pending operations before using `--resume`.
 - For an intentionally different take on a single paid command use a distinct `--request-id` and output file. Never change IDs to retry uncertain submissions. Identical requests can return a prior delivery record.

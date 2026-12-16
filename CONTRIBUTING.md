@@ -13,6 +13,10 @@ uv run pytest -q
 
 On Python 3.12 also run `uv run pytest --sharpit tests/test_extra.py::test_usage_without_n_plus_one`.
 
+## Check the agent setup
+
+Run `uv run --locked --no-dev --python 3.12 python scripts/install_agent.py --agent cli` for a source install check. Use `--skills-dir` with a temporary directory to test the managed copy. Keep the one-sentence prompts in both READMEs and the root [agent instructions](INSTALL.md) in sync.
+
 ## Pull requests
 
 - Start with a reproducible use case. Add an offline regression test for a fix and an example for a new workflow.

@@ -4,7 +4,7 @@
 
 ## English
 
-Start with a musical decision. Give the agent a source, the part you want changed, what to preserve and what you want to hear back. These are independent recipes. The commands use `./flowmusic` from a portable folder. Use `.\flowmusic.exe` in PowerShell.
+Start with a musical decision. Give the agent a source, the part you want changed, what to preserve and what you want to hear back. These are independent recipes. Run the examples in the [source checkout](../INSTALL.md). An agent can use the absolute command path from its installed Skill.
 
 [Google's Lyria 4 overview](https://blog.google/innovation-and-ai/models-and-research/google-labs/introducing-lyria-4/) covers references, targeted edits, instrument replacement and adaptations. This unofficial client exposes planning, rendering, clip edits, Producer conversations and stem separation. Model availability, upload limits and charges depend on your account. A prompt can request a specific treatment. Audition the output before relying on it.
 
@@ -12,16 +12,16 @@ Start with a musical decision. Give the agent a source, the part you want change
 
 > “My recording has a four-note hook. Build the verse around it. Keep the bass sparse until the chorus. Show me the plan before rendering.”
 
-Sign in with `./flowmusic --profile studio auth login`. Check `models` and `credits` on the same profile. Use an authorized recording. Replace each `N` with the approved per-operation estimate. Planning may upload audio and incur charges. Run one step at a time and check the balance again after each.
+Sign in with `uv run --locked --no-dev flowmusic --profile studio auth login`. Check `models` and `credits` on the same profile. Use an authorized recording. Replace each `N` with the approved per-operation estimate. Planning may upload audio and incur charges. Run one step at a time and check the balance again after each.
 
 ```sh
-./flowmusic --profile studio plan "Use my hook as a Rhodes motif. Sparse verse, bass enters in chorus." --ref riff.wav --instrumental --bpm 96 --length 90 --out-file sketch.json --max-credits N --json
+uv run --locked --no-dev flowmusic --profile studio plan "Use my hook as a Rhodes motif. Sparse verse, bass enters in chorus." --ref riff.wav --instrumental --bpm 96 --length 90 --out-file sketch.json --max-credits N --json
 ```
 
 Review the returned title, focus, lyrics and sound prompt when present. The file points to a server plan. Make a new plan for a changed brief. Once approved, render the saved plan.
 
 ```sh
-./flowmusic --profile studio generate --plan sketch.json --format both --out-file take1.wav --max-credits N --json
+uv run --locked --no-dev flowmusic --profile studio generate --plan sketch.json --format both --out-file take1.wav --max-credits N --json
 ```
 
 For a vocal track use `--lyrics-file lyrics.txt` in the planning step in place of `--instrumental`. Duration and BPM guide the model. Inspect the actual recording with `audio inspect take1.wav`. Keep the returned clip and conversation IDs.
@@ -29,8 +29,8 @@ For a vocal track use `--lyrics-file lyrics.txt` in the planning step in place o
 ### 2. Punch in one passage and check the seam
 
 ```sh
-./flowmusic --profile studio edit CLIP_ID "Replace the piano with palm-muted guitar. Keep drums and vocals steady." --start 8.25 --end 22 --format wav --out-file take2.wav --max-credits N --json
-./flowmusic audio audition take1.wav take2.wav --start 8.25 --end 22 --context 2 --out-file review.html
+uv run --locked --no-dev flowmusic --profile studio edit CLIP_ID "Replace the piano with palm-muted guitar. Keep drums and vocals steady." --start 8.25 --end 22 --format wav --out-file take2.wav --max-credits N --json
+uv run --locked --no-dev flowmusic audio audition take1.wav take2.wav --start 8.25 --end 22 --context 2 --out-file review.html
 ```
 
 The client submits start and end seconds as separate region fields for a clip. The A/B player loops 6.25–24 s when both recordings are long enough. Check the lead-in, consonants, downbeat and reverb tail. Listen outside the region as well. Flow Music may change timing or material elsewhere. The player compares equal timestamps without time stretching or loudness matching.
@@ -42,7 +42,7 @@ A region must fit both files and can last up to 60 seconds in the local player. 
 Try “Sing the second line in Mandarin. Keep the pickup, syllable stress and last note” as the edit instruction. For a style adaptation, try “Rearrange for upright bass and brushes. Retain the chorus contour, rhythm and words.” For a whole-song request omit both time arguments. Use the source clip ID, or continue a Producer thread with its conversation ID.
 
 ```sh
-./flowmusic --profile studio edit CONVERSATION_ID "Try a half-time feel in the bridge. Keep the vocal hook." --conversation --max-credits N --json
+uv run --locked --no-dev flowmusic --profile studio edit CONVERSATION_ID "Try a half-time feel in the bridge. Keep the vocal hook." --conversation --max-credits N --json
 ```
 
 Conversation mode and a time range are separate options. Producer may ask a follow-up question or return no completed audio. Stop and inspect the response before any further paid request. Review meaning, phrasing and melody with a speaker of the target language.
@@ -50,31 +50,31 @@ Conversation mode and a time range are separate options. Producer may ask a foll
 ### 4. Bring stems into a mix
 
 ```sh
-./flowmusic --profile studio stems CLIP_ID --format both --out-dir stems --max-credits N --json
+uv run --locked --no-dev flowmusic --profile studio stems CLIP_ID --format both --out-dir stems --max-credits N --json
 ```
 
 Check the returned paths, `silent`, `decoded` and `source_format`. Some tracks may be silent and some WAVs are decoded from M4A. Listen before assuming isolation. For exact local control, use the [layer list](../examples/local/remix.toml), replace the paths with actual files relative to that TOML, then adjust gain, delay, solo or mute.
 
 ```sh
-./flowmusic audio remix mix.toml --out-file rough.wav
-./flowmusic audio validate rough.wav --lufs -16 --json
-./flowmusic audio beats rough.wav --out-file markers.csv
+uv run --locked --no-dev flowmusic audio remix mix.toml --out-file rough.wav
+uv run --locked --no-dev flowmusic audio validate rough.wav --lufs -16 --json
+uv run --locked --no-dev flowmusic audio beats rough.wav --out-file markers.csv
 ```
 
 ### 5. Take the same theme into another medium
 
 ```sh
-./flowmusic audio cut take1.wav --start 2 --end 6 --fade-out 0.25 --out-file ident.wav
-./flowmusic audio loop ident.wav --seconds 30 --crossfade-ms 120 --out-file game-loop.wav
-./flowmusic score template podcast.toml --style podcast --voice speech.wav --source take1.wav --seconds 30
-./flowmusic score export podcast.toml
+uv run --locked --no-dev flowmusic audio cut take1.wav --start 2 --end 6 --fade-out 0.25 --out-file ident.wav
+uv run --locked --no-dev flowmusic audio loop ident.wav --seconds 30 --crossfade-ms 120 --out-file game-loop.wav
+uv run --locked --no-dev flowmusic score template podcast.toml --style podcast --voice speech.wav --source take1.wav --seconds 30
+uv run --locked --no-dev flowmusic score export podcast.toml
 ```
 
 A game loop needs an in-engine seam check. Keep speech within the target duration. For social edits see the [24 starter templates](../examples/shorts/). If a network submission is uncertain, keep its profile, request and operation IDs. Check `data audit` and `credits` before `data resume OPERATION`. Never generate a replacement just to recover a missing file.
 
 ## 中文
 
-先说清四件事，原素材是什么，想改哪一段，哪些元素要保留，以及如何验收。上面五节的命令按同样顺序可直接参考。各节可以独立使用。请把 ID、文件名与额度占位符换成实际值，Windows 将 `./flowmusic` 换成 `.\flowmusic.exe`。
+先说清四件事，原素材是什么，想改哪一段，哪些元素要保留，以及如何验收。上面五节的命令按同样顺序可直接参考。各节可以独立使用。请把 ID、文件名与额度占位符换成实际值，命令在[源码目录](../INSTALL.md#中文)执行，Agent 也可直接调用 Skill 中的绝对路径。
 
 ### 1. 从一段哼唱做出编曲
 

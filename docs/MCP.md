@@ -2,13 +2,17 @@
 
 ## 本机 stdio
 
-在客户端中合并以下配置。示例使用 Windows 便携包。Mac 和 Linux 请指向解压目录中的 `flowmusic`，同时换成自己的媒体目录。
+在源码目录运行下列命令，获取本机的启动配置。将结果里的 `mcpServers.flowmusic` 合并到当前客户端，使用单独的媒体目录。下方路径仅作示例。
+
+```sh
+uv run --locked --no-dev --python 3.12 python scripts/install_agent.py --agent mcp
+```
 
 ```json
 {
   "mcpServers": {
     "flowmusic": {
-      "command": "C:/tools/flowmusic/flowmusic.exe",
+      "command": "C:/src/flowmusic-cli/.venv/Scripts/flowmusic.exe",
       "args": ["--profile", "studio", "mcp", "run", "--root", "C:\\media\\soundtracks"]
     }
   }
@@ -47,10 +51,4 @@ batch_campaign 默认只允许 dry_run=true。实际执行及 data_repair 须开
 
 ## Agent Skill
 
-便携版和仓库都包含 [SKILL.md](../skills/flowmusic-cli/SKILL.md)。在源码仓库用以下命令重新同步到三套个人技能目录。已有非托管同名技能时停止。客户端可能需要重启或开启新对话才能发现。
-
-```powershell
-uv run python scripts/dev/sync_skill.py
-```
-
-同步技能不会修改客户端 MCP 配置或启动常驻进程。
+按[安装指引](../INSTALL.md#中文)只接入当前客户端。安装脚本完成离线自检后，把本机命令的绝对路径写入 [Skill](../skills/flowmusic-cli/SKILL.md) 的受管副本。可在任意项目目录调用，无需全局修改 PATH。部分客户端需要打开新会话才能发现。

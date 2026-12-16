@@ -15,6 +15,8 @@ from zipfile import ZipFile
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 
+from flowmusic_cli.commands import COMMANDS
+
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
@@ -41,7 +43,7 @@ def run(binary: Path, *args: str, cwd: Path) -> str:
     ).stdout.strip()
 
 
-async def mcp(binary: Path, work: Path) -> None:
+async def mcp(binary: Path, work: Path) -> int:
     transport = StdioTransport(
         command=str(binary),
         args=["mcp", "run", "--root", str(work / "audio")],
@@ -50,9 +52,13 @@ async def mcp(binary: Path, work: Path) -> None:
         keep_alive=False,
     )
     async with Client(transport, timeout=45) as client:
+        names = {tool.name for tool in await client.list_tools()}
+        if names != set(COMMANDS):
+            raise RuntimeError("Installed MCP tools differ from the CLI registry.")
         result = await client.call_tool("score_styles", {})
         if len(result.data["styles"]) != 24:
             raise RuntimeError("Unexpected MCP style catalog.")
+        return len(names)
 
 
 def smoke(binary: Path, python: Path, work: Path, demo: Path = ROOT / "examples/demo.py") -> None:
