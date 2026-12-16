@@ -55,30 +55,48 @@ def minimal(data: Row) -> Row:
     return result
 
 
-def read_chrome(profile: Path) -> Row:
+def read_chrome(profile: Path, chrome: str) -> Row:
     from playwright.sync_api import sync_playwright
 
     if not profile.is_dir():
         raise missing()
     with (
         sync_playwright() as pw,
-        pw.chromium.launch_persistent_context(profile, channel="chrome", headless=True) as context,
+        pw.chromium.launch_persistent_context(
+            profile, executable_path=chrome, headless=True
+        ) as context,
     ):
         return decode({c.get("name", ""): c.get("value", "") for c in context.cookies(SITE)})
 
 
+def chrome_path() -> str:
+    override = os.environ.get("FLOWMUSIC_CHROME_PATH")
+    paths: list[Path] = []
+    if override:
+        custom = Path(override).expanduser()
+        if not custom.is_absolute():
+            raise invalid("FLOWMUSIC_CHROME_PATH must be absolute.")
+        paths.append(custom)
+    else:
+        if sys.platform == "darwin":
+            bundle = Path("Google Chrome.app/Contents/MacOS/Google Chrome")
+            paths.extend([Path("/Applications") / bundle, Path.home() / "Applications" / bundle])
+        elif sys.platform == "win32":
+            paths.extend(
+                Path(os.environ[k]) / "Google/Chrome/Application/chrome.exe"
+                for k in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")
+                if os.environ.get(k)
+            )
+        names = ("google-chrome", "google-chrome-stable", "chrome", "chromium", "chromium-browser")
+        paths.extend(Path(exe) for name in names if (exe := shutil.which(name)))
+    for path in paths:
+        if path.is_file() and os.access(path, os.X_OK):
+            return str(path)
+    raise invalid("Install Chrome or set FLOWMUSIC_CHROME_PATH to its executable.")
+
+
 def interactive() -> Row:
-    chrome = shutil.which("google-chrome") or shutil.which("chrome")
-    if sys.platform == "win32":
-        for env in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
-            path = Path(os.environ.get(env, "")) / "Google/Chrome/Application/chrome.exe"
-            if path.is_file():
-                chrome = str(path)
-                break
-    elif sys.platform == "darwin":
-        chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    if not chrome:
-        raise invalid("Install Google Chrome for interactive login.")
+    chrome = chrome_path()
     print("Sign in to Flow Music, then close the new Chrome window.", file=sys.stderr)
     with tempfile.TemporaryDirectory(prefix="flowmusic-login-") as tmp:
         subprocess.run(  # noqa: S603
@@ -92,7 +110,7 @@ def interactive() -> Row:
             ],
             check=True,
         )  # noqa: S603
-        return read_chrome(Path(tmp))
+        return read_chrome(Path(tmp), chrome)
 
 
 def public_key(client: httpx.Client) -> str:

@@ -1,6 +1,6 @@
 [project]
 name = "flowmusic-cli"
-version = "0.3.1"
+version = "0.3.2"
 requires-python = ">=3.11"
 description = "Cut, mix and package short-form soundtracks locally, with optional Flow Music and MCP integration."
 readme = "README.md"

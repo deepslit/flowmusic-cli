@@ -1,6 +1,5 @@
 import json
 import math
-import shutil
 import uuid
 from pathlib import Path
 
@@ -8,7 +7,7 @@ from .api import identifier
 from .auth import Row
 from .errors import invalid
 from .jobs import LEGACY, PLAN, RENDER, Job
-from .media import available, destinations
+from .media import available, destinations, ffmpeg_path
 from .no_replace_rename import publish
 from .winsec import private_file
 
@@ -26,7 +25,7 @@ def validate(kind: str, p: Row) -> None:
         if p.get("lyrics"):
             raise invalid("Choose one lyrics source.")
         p["lyrics"] = text_file(p["lyrics_file"])
-    if p.get("trim") and (not p.get("duration") or not shutil.which("ffmpeg")):
+    if p.get("trim") and (not p.get("duration") or not ffmpeg_path()):
         raise invalid("Trimming requires duration and ffmpeg.")
     if p.get("plan"):
         if any(p.get(k) for k in ("prompt", "lyrics", "instrumental", "ref", "bpm", "title")):

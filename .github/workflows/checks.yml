@@ -4,25 +4,33 @@ permissions:
   contents: read
 jobs:
   check:
+    timeout-minutes: 25
     strategy:
+      fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-24.04, macos-15]
         python: ["3.11", "3.12"]
+        include:
+          - os: ubuntu-24.04-arm
+            python: "3.12"
+          - os: macos-15-intel
+            python: "3.12"
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - if: runner.os == 'Windows'
-        run: if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+        with:
+          enable-cache: false
+      - uses: ./.github/actions/ffmpeg
       - run: uv sync --locked --python ${{ matrix.python }}
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync pyright
       - run: uv run --no-sync python scripts/ci/check_size.py
-      - run: uv run --no-sync pytest -q
+      - run: uv run --no-sync pytest -q -rs
+      - name: Install wheel in isolation and exercise the installed command
+        run: uv run --no-sync python scripts/ci/check_install.py
       - if: matrix.python == '3.12'
         run: uv run --no-sync pytest -q --sharpit tests/test_extra.py::test_usage_without_n_plus_one

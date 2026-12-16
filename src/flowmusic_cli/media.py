@@ -1,8 +1,10 @@
 import importlib
 import math
+import os
 import shutil
 import stat
 import subprocess
+import sys
 import time
 import wave
 from contextlib import closing
@@ -27,6 +29,17 @@ MIME = {
     ".ogg": "audio/ogg",
 }
 MAX = 150 * 1024 * 1024
+
+
+def ffmpeg_path() -> str | None:
+    found = shutil.which("ffmpeg")
+    if found or sys.platform != "darwin":
+        return found
+    # GUI clients may start MCP without Homebrew's bin directory on PATH.
+    for location in ("/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"):
+        if Path(location).is_file() and os.access(location, os.X_OK):
+            return location
+    return None
 
 
 def safe_path(value: str, root: Path | None = None) -> Path:
@@ -123,7 +136,7 @@ def fetch(client: httpx.Client, url: str, clip: str, fmt: str, temp: Path) -> No
 
 
 def decode_stem(api: Api, item: Row, target: Path) -> None:
-    ffmpeg = shutil.which("ffmpeg")
+    ffmpeg = ffmpeg_path()
     if not ffmpeg:
         raise invalid("This stem is M4A only. Use --format m4a or install ffmpeg.")
     source = target.with_suffix(".m4a")
@@ -156,7 +169,7 @@ def decode_stem(api: Api, item: Row, target: Path) -> None:
 
 
 def trim_audio(source: Path, target: Path, duration: int) -> None:
-    ffmpeg = shutil.which("ffmpeg")
+    ffmpeg = ffmpeg_path()
     if not ffmpeg:
         raise invalid("Install ffmpeg to trim audio.")
     with private_file(target) as output:

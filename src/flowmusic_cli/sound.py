@@ -3,7 +3,6 @@
 import json
 import math
 import re
-import shutil
 import subprocess
 import wave
 from pathlib import Path
@@ -12,7 +11,7 @@ from uuid import uuid4
 from .auth import Row
 from .errors import invalid
 from .manifest import Cue, Manifest
-from .media import audio_info, available
+from .media import audio_info, available, ffmpeg_path
 from .no_replace_rename import publish
 from .winsec import private_file
 
@@ -21,7 +20,7 @@ FORMATS = {".wav": "wav", ".mp3": "mp3", ".m4a": "mov", ".ogg": "ogg", ".flac": 
 
 
 def binary() -> str:
-    exe = shutil.which("ffmpeg")
+    exe = ffmpeg_path()
     if not exe:
         raise invalid("Install FFmpeg on PATH for local audio processing.")
     return exe
