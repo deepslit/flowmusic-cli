@@ -32,6 +32,10 @@ MAX = 150 * 1024 * 1024
 
 
 def ffmpeg_path() -> str | None:
+    name = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+    bundled = Path(sys.base_prefix) / "flowmusic-tools" / name
+    if bundled.is_file() and os.access(bundled, os.X_OK):
+        return str(bundled)
     found = shutil.which("ffmpeg")
     if found or sys.platform != "darwin":
         return found

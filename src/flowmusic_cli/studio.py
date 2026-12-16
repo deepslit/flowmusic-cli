@@ -150,6 +150,10 @@ def studio(kind: str, p: Row, root: Path | None) -> Row:
         return validate_audio(path, p.get("seconds"), p.get("lufs"))
     if not target:
         raise invalid("Output file required.")
+    if kind == "audio_audition":
+        from .audition import audition
+
+        return audition(path, safe_path(p["revision"], root), target, p)
     if kind == "audio_cut":
         return extract(path, target, p)
     if kind == "audio_loop":

@@ -6,14 +6,17 @@ import platform
 import shutil
 import sys
 import tarfile
+import wave
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from check_install import ROOT, VERSION, run, smoke
 
+WINDOWS = os.name == "nt"
 LAUNCHER = """#!/bin/sh
 set -eu
-base=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
+base=$(CDPATH= cd -P "${0%/*}" && pwd)
 exec "$base/runtime/bin/python3.12" -I -B -m flowmusic_cli "$@"
 """
 
@@ -38,7 +41,7 @@ def assemble(stage: Path, folder: Path, uv: Path) -> None:
     shutil.copytree(base, runtime, symlinks=True)
     if sys.platform == "darwin":
         relocate_macos(runtime)
-    packages = runtime / "lib/python3.12/site-packages"
+    packages = runtime / ("Lib/site-packages" if WINDOWS else "lib/python3.12/site-packages")
     packages.mkdir(exist_ok=True, parents=True)
     deps = stage / "dependencies.txt"
     run(uv, "export", "--locked", "--no-dev", "--no-emit-project", "-o", str(deps), cwd=ROOT)
@@ -67,11 +70,33 @@ def assemble(stage: Path, folder: Path, uv: Path) -> None:
             shutil.move(child, packages / child.name)
     for name in ("LICENSE", "README.md", "README.zh-CN.md", "SECURITY.md"):
         shutil.copyfile(ROOT / name, folder / name)
-    shutil.copytree(ROOT / "examples", folder / "examples")
+    git = shutil.which("git")
+    if not git:
+        raise RuntimeError("git required for public documentation and examples")
+    tracked = run(
+        Path(git), "ls-files", "-z", "--", "examples", "docs", "skills/flowmusic-cli", cwd=ROOT
+    )
+    for name in tracked.rstrip("\0").split("\0"):
+        (folder / name).parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(ROOT / name, folder / name)
     shutil.copyfile(deps, folder / "dependencies.txt")
-    launcher = folder / "flowmusic"
-    launcher.write_text(LAUNCHER, encoding="utf-8")
-    launcher.chmod(0o755)
+    tools = ROOT / "dist/tools"
+    private_bin = runtime / "flowmusic-tools"
+    private_bin.mkdir()
+    for name in (
+        "ffmpeg.exe" if WINDOWS else "ffmpeg",
+        "ffmpeg-8.1.4.tar.xz",
+        "COPYING.LGPLv2.1",
+        "LICENSE.md",
+        "build_ffmpeg.sh",
+    ):
+        shutil.copy2(tools / name, private_bin / name)
+    if WINDOWS:
+        shutil.copyfile(tools / "flowmusic.exe", folder / "flowmusic.exe")
+    else:
+        launcher = folder / "flowmusic"
+        launcher.write_text(LAUNCHER, encoding="utf-8")
+        launcher.chmod(0o755)
     for path in folder.rglob("*"):
         if path.is_symlink() and (
             path.readlink().is_absolute() or not path.resolve().is_relative_to(folder)
@@ -114,14 +139,39 @@ print(library.relative_to(runtime))
 """
 
 
+def pack(folder: Path, archive: Path) -> None:
+    if WINDOWS:
+        with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=6) as out:
+            for file in folder.rglob("*"):
+                if not file.is_file():
+                    continue
+                name = file.relative_to(folder.parent).as_posix()
+                if pack_filter(tarfile.TarInfo(name)):
+                    out.write(file, name)
+    else:
+        with tarfile.open(archive, "w:gz", compresslevel=6) as bundle:
+            bundle.add(folder, arcname=folder.name, filter=pack_filter)
+
+
 def verify(archive: Path, stage: Path, dirname: str) -> None:
     work = stage / "clean install"
     work.mkdir()
-    with tarfile.open(archive, "r:gz") as bundle:
-        bundle.extractall(work, filter="data")
+    if WINDOWS:
+        with ZipFile(archive) as zipped:
+            zipped.extractall(work)  # noqa: S202 - archive just built from this checkout
+    else:
+        with tarfile.open(archive, "r:gz") as bundle:
+            bundle.extractall(work, filter="data")
     dest = work / dirname
-    python = dest / "runtime/bin/python3.12"
-    print("Loaded", run(python, "-I", "-B", "-c", LOADED_PYTHON, cwd=work))
+    python = dest / ("runtime/python.exe" if WINDOWS else "runtime/bin/python3.12")
+    if not WINDOWS:
+        print("Loaded", run(python, "-I", "-B", "-c", LOADED_PYTHON, cwd=work))
+    if sys.platform == "darwin":
+        audit_macos(dest, work)
+    os.environ["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32") if WINDOWS else ""
+    if shutil.which("ffmpeg"):
+        raise RuntimeError("System FFmpeg must be absent during verification.")
+    verify_audio(python, dest, work)
     run(
         python,
         "-I",
@@ -131,9 +181,59 @@ def verify(archive: Path, stage: Path, dirname: str) -> None:
         "pw = sync_playwright().start(); pw.stop()",
         cwd=work,
     )
-    if sys.platform == "darwin":
-        audit_macos(dest, work)
-    smoke(dest / "flowmusic", python, work)
+    cli = dest / ("flowmusic.exe" if WINDOWS else "flowmusic")
+    smoke(cli, python, work, dest / "examples/demo.py")
+    run(
+        cli,
+        "audio",
+        "audition",
+        "demo/daybreak-15s-mix.wav",
+        "demo/daybreak-30s-mix.wav",
+        "--start",
+        "2.5",
+        "--end",
+        "6",
+        "--out-file",
+        "edit review.html",
+        cwd=work,
+    )
+    if not (work / "edit review.html").is_file():
+        raise RuntimeError("Missing audition page")
+
+
+def verify_audio(python: Path, dest: Path, work: Path) -> None:
+    tool = dest / "runtime/flowmusic-tools" / ("ffmpeg.exe" if WINDOWS else "ffmpeg")
+    found = run(
+        python,
+        "-I",
+        "-B",
+        "-c",
+        "from flowmusic_cli.media import ffmpeg_path; print(ffmpeg_path())",
+        cwd=work,
+    )
+    if not tool.samefile(found):
+        raise RuntimeError("Bundled FFmpeg was not selected.")
+    print("Embedded", run(tool, "-version", cwd=work).splitlines()[0])
+    # Exercise both M4A generation/trimming and the M4A-to-WAV stem fallback.
+    with wave.open(str(work / "test.wav"), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "NONE"))
+        audio.writeframes(b"\x00\x00\x20\x10\x00\x00\xe0\xef" * 36000)
+    run(tool, "-v", "error", "-i", "test.wav", "tone.m4a", cwd=work)
+    run(
+        tool,
+        "-v",
+        "error",
+        "-i",
+        "tone.m4a",
+        "-af",
+        "afade=t=out:st=1:d=1",
+        "-t",
+        "2",
+        "short.m4a",
+        cwd=work,
+    )
+    run(tool, "-v", "error", "-i", "short.m4a", "-c:a", "pcm_s16le", "stem.wav", cwd=work)
+    print("Verified AAC and WAV conversion with no system FFmpeg on PATH.")
 
 
 def audit_macos(dest: Path, work: Path) -> None:
@@ -151,22 +251,23 @@ def audit_macos(dest: Path, work: Path) -> None:
 
 
 def build() -> None:
-    os_name = {"darwin": "macos", "linux": "linux"}[sys.platform]
-    cpu = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x86_64"}[platform.machine().lower()]
+    os_name = {"darwin": "macos", "linux": "linux", "win32": "windows"}[sys.platform]
+    cpu = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x86_64", "amd64": "x86_64"}[
+        platform.machine().lower()
+    ]
     name = f"flowmusic-{VERSION}-{os_name}-{cpu}"
     if os.environ["TARGET"] != f"{os_name}-{cpu}":
         raise RuntimeError("Unexpected runner architecture.")
     uv = shutil.which("uv")
     if not uv:
         raise RuntimeError("uv required")
-    with TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as tmp:
+    with TemporaryDirectory(dir=os.environ["RUNNER_TEMP"], ignore_cleanup_errors=WINDOWS) as tmp:
         stage = Path(tmp).resolve()
         folder = stage / name
         folder.mkdir()
         assemble(stage, folder, Path(uv))
-        candidate = stage / (name + ".tar.gz")
-        with tarfile.open(candidate, "w:gz", compresslevel=6) as bundle:
-            bundle.add(folder, arcname=name, filter=pack_filter)
+        candidate = stage / (name + (".zip" if WINDOWS else ".tar.gz"))
+        pack(folder, candidate)
         verify(candidate, stage, name)
         with candidate.open("rb") as f:
             sha = hashlib.file_digest(f, "sha256").hexdigest()

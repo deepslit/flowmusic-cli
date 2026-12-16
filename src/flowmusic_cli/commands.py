@@ -85,6 +85,17 @@ COMMANDS: dict[str, tuple[str, Params]] = {
             "mode": Param(str, "beats", choices=("beats", "onsets")),
         },
     ),
+    "audio_audition": (
+        "Loop the same edit region in two local files. Save a standalone A/B HTML player.",
+        {
+            "file": REQ,
+            "revision": REQ,
+            "start": Param(float, ..., bounds=(0, 1800)),
+            "end": Param(float, ..., bounds=(0, 1800)),
+            "context": Param(float, 1.0, bounds=(0, 10)),
+            "out_file": OUTPUT,
+        },
+    ),
     "audio_cut": (
         "Extract a local WAV range in seconds with optional fades.",
         {

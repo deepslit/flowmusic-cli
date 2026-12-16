@@ -1,5 +1,11 @@
 name: Portable archives
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload verified builds to the corresponding draft
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -12,6 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - os: windows-latest
+            target: windows-x86_64
           - os: ubuntu-24.04
             target: linux-x86_64
           - os: ubuntu-24.04-arm
@@ -30,7 +38,19 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: false
-      - uses: ./.github/actions/ffmpeg
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: UCRT64
+          install: make diffutils curl tar xz mingw-w64-ucrt-x86_64-gcc
+      - name: Compile audio tools and the Windows launcher
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: bash scripts/ci/build_ffmpeg.sh
+      - name: Compile audio tools on macOS and Linux
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash scripts/ci/build_ffmpeg.sh
       - name: Package native dependencies and test a relocated install
         shell: bash
         env:
@@ -45,9 +65,10 @@ jobs:
             rustc --version
           fi
           uv sync --locked --managed-python --python 3.12
-          .venv/bin/python scripts/ci/portable.py
-          .venv/bin/python -c 'from importlib.metadata import version; print("VERSION=" + version("flowmusic-cli"))' >> "$GITHUB_ENV"
+          uv run --no-sync python scripts/ci/portable.py
+          uv run --no-sync python -c 'from importlib.metadata import version; print("VERSION=" + version("flowmusic-cli"))' >> "$GITHUB_ENV"
       - name: Upload only to the matching draft release
+        if: inputs.upload
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,4 +77,6 @@ jobs:
           tag="v$VERSION"
           draft=$(gh release view "$tag" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')
           test "$draft" = "$GITHUB_SHA"
-          gh release upload "$tag" "dist/flowmusic-$VERSION-$TARGET.tar.gz" --clobber
+          ext=tar.gz
+          if [[ "$TARGET" == windows-* ]]; then ext=zip; fi
+          gh release upload "$tag" "dist/flowmusic-$VERSION-$TARGET.$ext" --clobber

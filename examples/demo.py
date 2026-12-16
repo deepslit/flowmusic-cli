@@ -2,11 +2,11 @@
 
 import argparse
 import math
-import shutil
 import struct
 import wave
 from pathlib import Path
 
+from flowmusic_cli.media import ffmpeg_path
 from flowmusic_cli.runtime import run
 
 RATE = 24000
@@ -46,8 +46,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--zh", action="store_true", help="Use Chinese cue labels.")
     args = parser.parse_args()
-    if not shutil.which("ffmpeg"):
-        parser.error("Install FFmpeg and put it on PATH.")
+    if not ffmpeg_path():
+        parser.error("Use the portable archive or install FFmpeg on PATH.")
     folder = Path("demo-zh" if args.zh else "demo")
     if folder.exists():
         parser.error(f"{folder} already exists. Run in a fresh directory.")

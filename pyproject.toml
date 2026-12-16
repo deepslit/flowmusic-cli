@@ -1,8 +1,8 @@
 [project]
 name = "flowmusic-cli"
-version = "0.3.2"
+version = "0.4.0"
 requires-python = ">=3.11"
-description = "Cut, mix and package short-form soundtracks locally, with optional Flow Music and MCP integration."
+description = "An unofficial CLI and MCP server for agents to create, edit and review music in Google Flow Music."
 readme = "README.md"
 keywords = ["audio", "ffmpeg", "soundtrack", "mcp", "flowmusic"]
 license = "MIT"
