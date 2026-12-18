@@ -23,7 +23,11 @@ flowmusic credits --json
 flowmusic models --json
 ```
 
-在打开的独立 Chrome 窗口登录 Flow Music，再关闭整个新窗口。不要在该窗口做其他工作。首次登录把会话移交给 CLI，之后不要让其他客户端同时使用该会话。需要提前续期时运行 `auth renew`。本机忘记凭据用 `auth logout`，该命令保留作品目录与历史。
+在独立 Chrome 窗口完成登录。默认模式检测到完整、未过期的 Flow Music 会话就自动关闭专用窗口。Agent 以命令成功返回为准。提前关闭表示取消，超时或登录了其他账号都不会替换旧会话。登录默认等待 600 秒，可用 `--timeout` 调整到 1 至 3600 秒。
+
+如果 Google 拒绝当前窗口，先关闭它，再运行 `flowmusic --profile studio auth login --manual`。此模式使用普通 Chrome，登录完成后请手动关闭本次新开的专用窗口，CLI 才能接收会话。不要在专用窗口做其他工作。
+
+`auth status` 只检查本地记录。`expired: true` 表示访问令牌到期，下次在线读取会尝试自动续期。先用同一 profile 执行 `credits` 检查，避免重复登录。需要提前续期时运行 `auth renew`。本机忘记凭据用 `auth logout`，该命令保留作品目录与历史。
 
 Windows 下默认数据目录是 `%LOCALAPPDATA%\flowmusic-cli`，其他系统默认使用 `~/.local/share/flowmusic-cli`。每个 profile 有自己的会话、操作锁和数据库。切换账号时请新建 profile。
 

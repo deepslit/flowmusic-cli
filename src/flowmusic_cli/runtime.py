@@ -51,7 +51,7 @@ def auth_command(api: Api, kind: str, p: Row) -> Row:
         update(cfg.root / ".env", "PROFILE", name)
         return {"profile": name}
     if kind == "auth_login":
-        return session.login()
+        return session.login(manual=p["manual"], timeout=p["timeout"])
     if kind == "auth_logout":
         return session.logout()
     if kind == "auth_renew":

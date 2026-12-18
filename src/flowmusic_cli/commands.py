@@ -247,7 +247,12 @@ LOCAL: dict[str, tuple[str, Params]] = {
         "Record an independently confirmed charge for an unresolved operation.",
         {"operation": REQ, "confirmed_tokens": Param(int, ..., bounds=(0, 1036800))},
     ),
-    "auth_login": ("Sign in using an isolated Chrome window.", {}),
+    "auth_login": (
+        "Sign in once. The dedicated window closes automatically. "
+        "Use --manual for regular Chrome and close it after sign-in. "
+        "--timeout is in seconds (default 600).",
+        {"manual": BOOL, "timeout": Param(int, 600, bounds=(1, 3600))},
+    ),
     "auth_list": ("List local profile names.", {}),
     "auth_use": ("Select a local profile.", {"name": REQ}),
     "auth_renew": ("Rotate the session with an exclusive lock.", {}),

@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+import asyncio
 import base64
 import hashlib
 import json
@@ -9,7 +12,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote
 from uuid import UUID
 
@@ -19,6 +22,9 @@ from .config import Config
 from .errors import Problem, invalid
 from .lease import lease
 from .winsec import atomic
+
+if TYPE_CHECKING:
+    from playwright.async_api import BrowserContext
 
 SITE = "https://www.flowmusic.app"
 SB = "https://sb.flowmusic.app"
@@ -39,7 +45,10 @@ def decode(cookies: dict[str, str]) -> Row:
         raise missing()
     if raw.startswith("base64-"):
         raw = base64.urlsafe_b64decode(raw[7:] + "===").decode()
-    return minimal(json.loads(raw))
+    data = json.loads(raw)
+    if data.get("user", {}).get("is_anonymous"):
+        raise missing()
+    return minimal(data)
 
 
 def minimal(data: Row) -> Row:
@@ -66,7 +75,10 @@ def read_chrome(profile: Path, chrome: str) -> Row:
             profile, executable_path=chrome, headless=True
         ) as context,
     ):
-        return decode({c.get("name", ""): c.get("value", "") for c in context.cookies(SITE)})
+        data = completed({c.get("name", ""): c.get("value", "") for c in context.cookies(SITE)})
+        if not data:
+            raise cancelled()
+        return data
 
 
 def chrome_path() -> str:
@@ -95,22 +107,93 @@ def chrome_path() -> str:
     raise invalid("Install Chrome or set FLOWMUSIC_CHROME_PATH to its executable.")
 
 
-def interactive() -> Row:
+def completed(cookies: dict[str, str]) -> Row | None:
+    # The site can write a session in several pieces across successive polls.
+    try:
+        data = decode(cookies)
+    except (Problem, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return None
+    for key in ("access_token", "refresh_token"):
+        if not isinstance(data[key], str) or not data[key].strip():
+            return None
+    return data if data["expires_at"] > time.time() else None
+
+
+async def wait_for_session(context: BrowserContext) -> Row:
+    page = context.pages[0] if context.pages else await context.new_page()
+    await page.goto(SITE, wait_until="commit")
+    while context.pages:
+        cookies = await context.cookies(SITE)
+        data = completed({c.get("name", ""): c.get("value", "") for c in cookies})
+        if data:
+            return data
+        await asyncio.sleep(0.5)
+    raise cancelled()
+
+
+def cancelled() -> Problem:
+    return Problem("auth", "Login window closed before sign-in. No session saved.").free()
+
+
+async def automatic(profile: Path, chrome: str, timeout: int) -> Row:
+    from playwright.async_api import Error, async_playwright
+
+    closed = asyncio.Event()
+    try:
+        async with async_playwright() as pw:
+            async with await pw.chromium.launch_persistent_context(
+                profile, executable_path=chrome, headless=False, timeout=min(timeout, 30) * 1000
+            ) as context:
+                context.on("close", lambda _: closed.set())
+                try:
+                    return await asyncio.wait_for(wait_for_session(context), timeout)
+                except Error:
+                    if closed.is_set() or not context.pages:
+                        raise cancelled() from None
+                    raise
+    except Error:
+        raise Problem(
+            "auth", "Chrome sign-in unavailable. Try auth login --manual on the same profile."
+        ).free() from None
+
+
+def manual_login(profile: Path, chrome: str, timeout: int) -> Row:
+    subprocess.run(  # noqa: S603
+        [
+            chrome,
+            "--user-data-dir=" + str(profile),
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-background-mode",
+            SITE,
+        ],
+        timeout=timeout,
+        check=True,
+    )
+    return read_chrome(profile, chrome)
+
+
+def interactive(*, manual: bool = False, timeout: int = 600) -> Row:
     chrome = chrome_path()
-    print("Sign in to Flow Music, then close the new Chrome window.", file=sys.stderr)
-    with tempfile.TemporaryDirectory(prefix="flowmusic-login-") as tmp:
-        subprocess.run(  # noqa: S603
-            [
-                chrome,
-                "--user-data-dir=" + tmp,
-                "--no-first-run",
-                "--no-default-browser-check",
-                "--disable-background-mode",
-                SITE,
-            ],
-            check=True,
-        )  # noqa: S603
-        return read_chrome(Path(tmp), chrome)
+    if manual:
+        message = "Sign in to Flow Music, then close only the new Chrome window."
+    else:
+        message = (
+            "Sign in to Flow Music. The login window will close automatically. "
+            "If sign-in is blocked, close it and try auth login --manual."
+        )
+    print(f"{message} (Timeout {timeout}s)", file=sys.stderr)
+    try:
+        with tempfile.TemporaryDirectory(prefix="flowmusic-login-") as tmp:
+            if manual:
+                return manual_login(Path(tmp), chrome, timeout)
+            return asyncio.run(automatic(Path(tmp), chrome, timeout))
+    except (TimeoutError, subprocess.TimeoutExpired):
+        raise Problem(
+            "auth", "Sign-in timed out. Retry auth login or use --manual on the same profile."
+        ).free() from None
+    except subprocess.CalledProcessError:
+        raise Problem("auth", "Chrome exited before sign-in.").free() from None
 
 
 def public_key(client: httpx.Client) -> str:
@@ -159,10 +242,10 @@ class Sessions:
         self.bind(current["user_id"])
         atomic(self.path, json.dumps(current).encode())
 
-    def login(self) -> Row:
-        with lease(self.lock):
-            self.save(interactive())
-        return self.status()
+    def login(self, *, manual: bool = False, timeout: int = 600) -> Row:
+        with lease(self.lock, timeout=1):
+            self.save(interactive(manual=manual, timeout=timeout))
+            return self.status()
 
     def status(self) -> Row:
         status: Row = {"profile": self.cfg.profile, "logged_in": self.path.exists()}

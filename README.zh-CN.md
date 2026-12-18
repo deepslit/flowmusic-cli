@@ -57,7 +57,9 @@ uv run --locked --no-dev python scripts/install_agent.py --agent mcp
 
 ## 用 Lyria 4 改一段歌
 
-以下命令在源码目录运行。在线功能需要网络和 Flow Music 账号，首次登录需要桌面版 Chrome。在独立窗口登录后，关闭该窗口即可。
+以下命令在源码目录运行。首次登录时，在独立的 Chrome 窗口完成登录即可。CLI 检测到完整的 Flow Music 会话后会自动关闭这个窗口，命令成功后 Agent 就能继续。
+
+如果 Google 提示浏览器不安全，关掉该窗口后运行 `uv run --locked --no-dev flowmusic --profile studio auth login --manual`。仅在这种模式下需要登录后手动关闭新窗口。默认等待 10 分钟，可用 `--timeout 900` 改为 15 分钟。
 
 ```sh
 uv run --locked --no-dev flowmusic --profile studio auth login

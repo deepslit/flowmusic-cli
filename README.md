@@ -57,7 +57,9 @@ Merge the returned `mcpServers.flowmusic` entry into your client and choose a de
 
 ## Make a record with Lyria 4
 
-Run the commands below in the source checkout. Online work requires your Flow Music account, network access and desktop Chrome for sign-in. Close the dedicated browser window after signing in.
+Run these commands in the source checkout. Sign in yourself in the dedicated Chrome window. It closes automatically when the CLI detects a complete Flow Music session. The agent can continue as soon as the command succeeds.
+
+If Google blocks this window, close it and run `uv run --locked --no-dev flowmusic --profile studio auth login --manual`. Only in this mode, close the new Chrome window yourself after signing in. The default wait is 10 minutes. Set `--timeout 900` for 15 minutes.
 
 ```sh
 uv run --locked --no-dev flowmusic --profile studio auth login

@@ -14,9 +14,9 @@ def test_override_for_both_login_steps(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("FLOWMUSIC_CHROME_PATH", str(override))
     with (
         patch("flowmusic_cli.auth.subprocess.run") as launch,
-        patch("flowmusic_cli.auth.read_chrome", return_value={}) as read,
+        patch("flowmusic_cli.auth.read_chrome", return_value={"expires_at": 4102444800}) as read,
     ):
-        interactive()
+        interactive(manual=True)
         assert launch.call_args.args[0][0] == read.call_args.args[1] == str(override)
         profile = read.call_args.args[0]
         assert f"--user-data-dir={profile}" in launch.call_args.args[0]
