@@ -72,7 +72,7 @@ def read_chrome(profile: Path, chrome: str) -> Row:
     with (
         sync_playwright() as pw,
         pw.chromium.launch_persistent_context(
-            profile, executable_path=chrome, headless=True
+            profile, executable_path=chrome, headless=True, chromium_sandbox=True
         ) as context,
     ):
         data = completed({c.get("name", ""): c.get("value", "") for c in context.cookies(SITE)})
@@ -142,7 +142,11 @@ async def automatic(profile: Path, chrome: str, timeout: int) -> Row:
     try:
         async with async_playwright() as pw:
             async with await pw.chromium.launch_persistent_context(
-                profile, executable_path=chrome, headless=False, timeout=min(timeout, 30) * 1000
+                profile,
+                executable_path=chrome,
+                headless=False,
+                chromium_sandbox=True,
+                timeout=min(timeout, 30) * 1000,
             ) as context:
                 context.on("close", lambda _: closed.set())
                 try:

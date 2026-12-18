@@ -53,7 +53,8 @@ def browser(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     ctx.pages = [AsyncMock()]
     ctx.cookies = AsyncMock(return_value=[])
     ctx.__aenter__.return_value = ctx
-    pw.__aenter__.return_value.chromium.launch_persistent_context = AsyncMock(return_value=ctx)
+    ctx.launch = AsyncMock(return_value=ctx)
+    pw.__aenter__.return_value.chromium.launch_persistent_context = ctx.launch
     monkeypatch.setattr("playwright.async_api.async_playwright", lambda: pw)
     return ctx
 
@@ -77,6 +78,10 @@ def test_login_waits_for_both_parts_and_exits(
         "expires_at": 4102444800,
     }
     browser.__aexit__.assert_awaited_once()
+    assert browser.launch.await_args.kwargs["chromium_sandbox"] is True
+    assert browser.launch.await_args.kwargs["headless"] is False
+    assert browser.launch.await_args.kwargs["executable_path"] == sys.executable
+    assert not browser.launch.await_args.args[0].exists()
     browser.pages[0].goto.assert_awaited_once_with(SITE, wait_until="commit")
     assert all(call.args == (SITE,) for call in browser.cookies.await_args_list)
     reopen.assert_not_called()
